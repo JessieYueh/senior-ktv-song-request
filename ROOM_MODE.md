@@ -8,7 +8,7 @@
 
 ## 第一次啟用
 
-原有 Google 管理登入及匿名裝置授權設定不用重做。只須將本儲存庫最新的 `firestore.rules` 完整貼到 Firebase 專案 `firebase-project-id` → Firestore Database → 規則，再按「發布」。此檔案同時包含原本的歌本、管理者、裝置規則及新增的 rooms 規則，不要只貼 rooms 片段。
+原有 Google 管理登入及匿名裝置授權設定不用重做。只須將本儲存庫最新的 `firestore.rules` 完整貼到 Firebase 專案 `現有 Firebase 專案` → Firestore Database → 規則，再按「發布」。此檔案同時包含原本的歌本、管理者、裝置規則及新增的 rooms 規則，不要只貼 rooms 片段。
 
 GitHub Pages 發布只更新網頁，不會自動將規則發布到 Firebase；未發布規則時，單機點歌仍可使用，但建立包廂會被資料庫拒絕。本次沒有可用的正式專案管理登入，因此正式規則需由管理者發布。
 

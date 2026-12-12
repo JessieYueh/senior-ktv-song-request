@@ -2,18 +2,8 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/13.1.0/firebas
 import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, signInAnonymously } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
 import { getFirestore, collection, doc, onSnapshot, runTransaction, serverTimestamp } from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
 
-const app = initializeApp({
-  apiKey: 'REDACTED_FIREBASE_WEB_API_KEY',
-  authDomain: 'firebase-project-id.firebaseapp.com',
-  projectId: 'firebase-project-id',
-  storageBucket: 'firebase-project-id.firebasestorage.app',
-  messagingSenderId: 'REDACTED_FIREBASE_SENDER_ID',
-  appId: 'REDACTED_FIREBASE_WEB_APP_ID'
-});
-const auth = getAuth(app), db = getFirestore(app);
-const state = { user: null, admin: false, readReady: false, error: '', authError: '', count: 0, busy: false, vocalCount: 0, vocalMissing: 0, vocalSync: '', packCount: 0, packSync: '', access: false, device: null, devices: [], devicesReady: false, deviceBusy: false, deviceError: '', authReady: false };
-let stopAdmin = null, stopSongs = null, stopDevice = null, stopDeviceList = null, authEpoch = 0, songsEpoch = 0, latestSongs = [], vocalBackfillAttempted = false, sourceImportAttempted = false;
-const emit = () => {window.KTV_APP.setCloudState({ ...state });if(window.KTVGetVocal)Promise.resolve().then(maybeFillVocals);if(window.KTV_SOURCE_SONGS)Promise.resolve().then(maybeImportSourcePack);};
+import {loadFirebaseConfig} from './firebase-web-config.js?v=1';
+
 export function explain(error) {
   const code = error?.code || '';
   if (code.includes('permission-denied')) return '尚未取得雲端權限，請確認 Firestore 規則與管理者名單。';
@@ -25,6 +15,12 @@ export function explain(error) {
   if (code.includes('unavailable') || code.includes('network-request-failed')) return '目前無法連線，請確認網路後重試。';
   return error?.message || '雲端操作失敗，請稍後重試。';
 }
+function startCloud(config){
+const app = initializeApp(config);
+const auth = getAuth(app), db = getFirestore(app);
+const state = { user: null, admin: false, readReady: false, error: '', authError: '', count: 0, busy: false, vocalCount: 0, vocalMissing: 0, vocalSync: '', packCount: 0, packSync: '', access: false, device: null, devices: [], devicesReady: false, deviceBusy: false, deviceError: '', authReady: false };
+let stopAdmin = null, stopSongs = null, stopDevice = null, stopDeviceList = null, authEpoch = 0, songsEpoch = 0, latestSongs = [], vocalBackfillAttempted = false, sourceImportAttempted = false;
+const emit = () => {window.KTV_APP.setCloudState({ ...state });if(window.KTVGetVocal)Promise.resolve().then(maybeFillVocals);if(window.KTV_SOURCE_SONGS)Promise.resolve().then(maybeImportSourcePack);};
 function clearSongs(){
   ++songsEpoch;stopSongs?.();stopSongs=null;latestSongs=[];state.count=0;state.readReady=false;
   window.KTV_APP.setCloudSongs([]);
@@ -276,3 +272,5 @@ window.addEventListener('online', () => { watchIdentity(auth.currentUser); });
 window.addEventListener('offline', emit);
 
 setTimeout(() => { if (state.access && !state.readReady && !state.error) { state.error = '雲端尚未回應，請確認已建立 Firestore 資料庫及發布安全規則，再按重新連線。'; emit(); } }, 15000);
+}
+export const cloudReady=loadFirebaseConfig().then(startCloud);

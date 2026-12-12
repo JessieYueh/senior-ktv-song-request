@@ -1,6 +1,6 @@
 # 家庭裝置授權
 
-## 正式啟用（專案：firebase-project-id）
+## 正式啟用（專案：現有 Firebase 專案）
 
 網站程式上傳 GitHub 不會替 Firebase 發布規則或啟用登入方式。必須完成下列兩步，後端限制才生效：
 

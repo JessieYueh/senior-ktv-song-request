@@ -67,4 +67,4 @@ $('run').onclick=async()=>{
  finally{running=false;if(cancelled)$('status').textContent='已停止；本次未再寫入雲端。';render()}
 };
 render();
-</script><script type="module">import('./cloud.js?v=20261103devices2').catch(e=>{document.getElementById('cloud').textContent='雲端連線失敗：'+e.message;});</script></html>
+</script><script type="module">import('./cloud.js?v=runtime-config1').then(module=>module.cloudReady).catch(e=>{document.getElementById('cloud').textContent='雲端連線失敗：'+e.message;});</script></html>

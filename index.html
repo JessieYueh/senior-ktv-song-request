@@ -620,7 +620,7 @@
   renderFilters();renderCatalog();renderQueue();updateCloudUI();
   if(new URLSearchParams(location.search).get('setup')==='1')openDialog($('cloudDialog'));
 </script>
-<script type="module">import('./cloud.js?v=20261113-song-removal').then(()=>import('./room-sync.js?v=1')).then(()=>{window.KTV_ROOM_READY();import('./favorites-cloud.js?v=1').catch(error=>{console.error('Favorites module failed',error);$('favoriteCloudStatus').textContent='雲端最愛程式未能載入，請重新整理。';});}).catch(error=>{console.error('Cloud/room module failed',error);if(window.KTV_CLOUD)window.KTV_ROOM_FAILED();else window.KTV_APP.failed();});</script>
+<script type="module">import('./cloud.js?v=runtime-config1').then(module=>module.cloudReady).then(()=>import('./room-sync.js?v=1')).then(()=>{window.KTV_ROOM_READY();import('./favorites-cloud.js?v=1').catch(error=>{console.error('Favorites module failed',error);$('favoriteCloudStatus').textContent='雲端最愛程式未能載入，請重新整理。';});}).catch(error=>{console.error('Cloud/room module failed',error);if(window.KTV_CLOUD)window.KTV_ROOM_FAILED();else window.KTV_APP.failed();});</script>
 </body>
 </html>
 
