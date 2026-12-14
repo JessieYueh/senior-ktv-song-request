@@ -3,7 +3,7 @@ const {JSDOM}=require('jsdom'),fs=require('fs'),path=require('path'),assert=requ
 const base=path.join(__dirname,'..'),html=fs.readFileSync(path.join(base,'index.html'),'utf8');const dom=new JSDOM(html,{url:'https://jessieyueh.github.io/senior-ktv-song-request/',runScripts:'outside-only'}),w=dom.window,d=w.document,played=[],commands=[],added=[],resumes=[];
 const htmlDescriptor=Object.getOwnPropertyDescriptor(w.Element.prototype,'innerHTML');
 Object.defineProperty(w.Element.prototype,'innerHTML',{...htmlDescriptor,set(){throw Error('App must not write dynamic HTML');}});
-w.confirm=()=>true;w.HTMLElement.prototype.scrollIntoView=()=>{};w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
+w.scrollTo=()=>{};w.confirm=()=>true;w.HTMLElement.prototype.scrollIntoView=()=>{};w.HTMLDialogElement.prototype.showModal=function(){this.setAttribute('open','');};w.HTMLDialogElement.prototype.close=function(){this.removeAttribute('open');};
 w.KTVPlayback=class{constructor(){this.ready=true;}play(id){played.push(id);}stop(){}resume(){resumes.push(true);}setPaused(){}toggle(){return true;}};
 for(const name of ['favorites.js','catalog-sort.js','stroke-sort.js','ost-2026.js','mandarin-song-pack.js','qrcode.js'])w.eval(fs.readFileSync(path.join(base,name),'utf8'));
 w.eval(html.match(/<script>([\s\S]*?)<\/script>/)[1]);
@@ -24,6 +24,8 @@ const resumeCount=resumes.length;click('playBtn');assert.equal(resumes.length,re
 const beforeHeartbeat=played.length;w.testRoom.emit();assert.equal(played.length,beforeHeartbeat,'room metadata changes must not restart song');
 w.KTV_APP.setCloudState({access:false,readReady:false,authReady:true,admin:false,user:{uid:'device',anonymous:true},count:0});await flush();assert.ok(d.getElementById('ktvMain').hidden);assert.equal(d.getElementById('queueCount').textContent,'0');assert.ok(!d.body.classList.contains('tvMode'));
 assert.ok(!d.getElementById('roomLink').hasAttribute('href'));assert.equal(d.getElementById('roomQR').children.length,0);
-assert.ok(d.getElementById('filters').textContent.includes('國語'));console.log('PASS local/phone/TV UI flows, no phone playback, QR, mode switching, no heartbeat replay, access revocation');dom.window.close();
+assert.ok(d.getElementById('filters').textContent.includes('國語'));console.log('PASS local/phone/TV UI flows, no phone playback, QR, mode switching, no heartbeat replay, access revocation');
+Object.defineProperty(w.Element.prototype,'innerHTML',htmlDescriptor); // jsdom clears <body> during shutdown.
+dom.window.close();
 })().catch(e=>{console.error(e);process.exitCode=1;});
 
