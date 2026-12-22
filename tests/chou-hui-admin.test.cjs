@@ -1,9 +1,9 @@
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
-const source=fs.readFileSync(path.join(__dirname,'../chou-hui-admin.js'),'utf8').replace(/^import .*;\r?\n/gm,'');
+const source=fs.readFileSync(path.join(__dirname,'../chou-hui-admin.js'),'utf8').replace(/^import .*;\r?\n/gm,'').replace('export function startChouHuiAdmin','function startChouHuiAdmin').replace(/\nloadFirebaseConfig\(\)\.then\(startChouHuiAdmin\)\.catch\([\s\S]*$/,'').replace(/\}\s*$/,'globalThis.configure=(rs)=>{admin=true;results=rs;};globalThis.getReport=()=>report;\n}');
 function fixture(entries,existing=[],failCommit=false){
  const nodes=new Map(),requests=[],writes=[],transactionReads=[];let reads=0;
  const element=id=>{if(!nodes.has(id))nodes.set(id,{textContent:'',disabled:false,value:'all'});return nodes.get(id);};
- const fields=s=>({name:'projects/firebase-project-id/databases/(default)/documents/songs/'+s.id,fields:Object.fromEntries(Object.entries(s).filter(([k])=>k!=='id').map(([k,v])=>[k,{stringValue:v}]))});
+ const fields=s=>({name:'projects/demo-ktv-test/databases/(default)/documents/songs/'+s.id,fields:Object.fromEntries(Object.entries(s).filter(([k])=>k!=='id').map(([k,v])=>[k,{stringValue:v}]))});
  const sandbox={getFirestore:()=>({}),doc:(_,collection,id)=>({id}),serverTimestamp:()=>({timestamp:true}),runTransaction:async(_,operation)=>{const pending=[];const result=await operation({get:async ref=>{transactionReads.push(ref.id);const value=existing.find(s=>s.id===ref.id);return {exists:()=>!!value,data:()=>value};},set:(ref,data)=>pending.push({id:ref.id,...data})});if(failCommit)throw Error('ABORTED');writes.push(...pending);return result;},document:{getElementById:element},location:{origin:'https://jessieyueh.github.io'},initializeApp:()=>({}),getAuth:()=>({currentUser:{uid:'manager',getIdToken:async()=>'test-token'}}),GoogleAuthProvider:class{},signInWithPopup:async()=>{},onAuthStateChanged:()=>{},KTV_CHOU_HUI:{entries},KTV_VERIFY_CHOU_HUI:{},setTimeout,Blob,URL,fetch:async(url,options)=>{
   const body=options.body?JSON.parse(options.body):{};requests.push({url,body});
   if(url.endsWith(':beginTransaction'))return {ok:true,json:async()=>({transaction:'tx'})};
@@ -11,7 +11,7 @@ function fixture(entries,existing=[],failCommit=false){
   if(url.endsWith(':commit')){if(failCommit)return {ok:false,json:async()=>({error:{message:'ABORTED'}})};writes.push(...body.writes);return {ok:true,json:async()=>({writeResults:writes.map(()=>({}))})};}
   return {ok:true,json:async()=>({})};
  }};
- vm.createContext(sandbox);vm.runInContext(source+'\n globalThis.configure=(rs)=>{admin=true;results=rs;}; globalThis.getReport=()=>report;',sandbox);
+ vm.createContext(sandbox);vm.runInContext(source+`\nstartChouHuiAdmin({projectId:'demo-ktv-test'});`,sandbox);
  sandbox.configure(entries.map(e=>({ok:true,title:e.title,videoId:e.videoId,seconds:250})));
  return {sandbox,nodes,requests,writes,transactionReads,run:()=>element('import').onclick(),reads:()=>reads};
 }

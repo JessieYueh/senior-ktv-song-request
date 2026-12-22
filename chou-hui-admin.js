@@ -2,9 +2,12 @@
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-auth.js';
 import {getFirestore,doc,runTransaction,serverTimestamp} from 'https://www.gstatic.com/firebasejs/13.1.0/firebase-firestore.js';
-const app=initializeApp({apiKey:'REDACTED_FIREBASE_WEB_API_KEY',authDomain:'firebase-project-id.firebaseapp.com',projectId:'firebase-project-id',appId:'REDACTED_FIREBASE_WEB_APP_ID'});
+import {loadFirebaseConfig} from './firebase-web-config.js?v=1';
+export function startChouHuiAdmin(config){
+const app=initializeApp(config);
 const auth=getAuth(app),db=getFirestore(app), $=id=>document.getElementById(id);
-const base='https://firestore.googleapis.com/v1/projects/firebase-project-id/databases/(default)', prefix='projects/firebase-project-id/databases/(default)/documents/';
+const prefix=`projects/${config.projectId}/databases/(default)/documents/`;
+const base=`https://firestore.googleapis.com/v1/projects/${config.projectId}/databases/(default)`;
 let admin=false,busy=false,remote=[],results=(KTV_CHOU_HUI.verified?.()||[]).map(e=>({title:e.title,videoId:e.videoId,ok:true,seconds:e.durationSeconds,reason:e.evidence,checkedAt:e.checkedAt,verificationReference:e.verificationReference}));
 let report={startedAt:new Date().toISOString(),origin:location.origin,results:[],committed:0,confirmed:0};
 const norm=v=>String(v||'').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
@@ -66,3 +69,8 @@ $('import').onclick=()=>guarded(async()=>{
  }catch(e){if(committed)log('交易已提交，伺服器回讀未完成；請先重新讀取歌單，勿將此情況視為零寫入。');throw e;}
 });
 $('report').onclick=()=>{const blob=new Blob([JSON.stringify(report,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='chou-hui-verification-2026-11-03.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+}
+loadFirebaseConfig().then(startChouHuiAdmin).catch(()=>{
+ const status=document.getElementById('status');if(status)status.textContent='雲端設定載入失敗，請確認網路後重新整理。';
+ for(const id of ['login','refresh','verify','import']){const b=document.getElementById(id);if(b)b.disabled=true;}
+});

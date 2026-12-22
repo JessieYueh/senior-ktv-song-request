@@ -2,6 +2,8 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="base-uri 'none'; object-src 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#1768db">
   <link rel="icon" type="image/svg+xml" href="microphone.svg?v=1">
@@ -112,11 +114,11 @@
       #catalogPane .foot{padding-bottom:max(8px,env(safe-area-inset-bottom))}
     }
   </style>
-</head>
+<link rel="stylesheet" href="stickers/stage.css"></head>
 <body>
-<section class="shell" id="accessGate"><div class="panel accessCard"><h1>🎤 快樂點歌</h1><h2 id="accessTitle">正在確認使用權限…</h2><p id="accessMessage">請稍候。</p><p id="deviceCode" class="deviceCode" hidden></p><div id="deviceRequest"><label for="deviceLabel">裝置暱稱（請勿填真實姓名）</label><input id="deviceLabel" maxlength="40" placeholder="例如：客廳平板"><button class="btn green" id="requestDeviceBtn" disabled>申請此裝置使用</button></div><p id="accessError" role="status"></p><div class="quickActions"><button class="btn primary" id="gateLogin" disabled>Google 管理登入</button><button class="btn" id="gateRetry" disabled>重新確認</button><button class="btn" id="gateLogout" hidden>登出此帳號</button></div><p class="helper">家人不用 Google 帳號。首次申請後，請管理者核對裝置代碼並核准。請固定使用同一瀏覽器，避免無痕模式及清除網站資料。若暫時無法使用，請先按「重新確認」；代碼相同可重新核准，代碼改變則由管理者選「取代舊裝置」。</p></div></section>
+<section class="shell" id="accessGate"><div class="panel accessCard"><h1>快樂點歌</h1><h2 id="accessTitle">正在確認使用權限…</h2><p id="accessMessage">請稍候。</p><p id="deviceCode" class="deviceCode" hidden></p><div id="deviceRequest"><label for="deviceLabel">裝置暱稱（請勿填真實姓名）</label><input id="deviceLabel" maxlength="40" placeholder="例如：客廳平板"><button class="btn green" id="requestDeviceBtn" disabled>申請此裝置使用</button></div><p id="accessError" role="status"></p><div class="quickActions"><button class="btn primary" id="gateLogin" disabled>Google 管理登入</button><button class="btn" id="gateRetry" disabled>重新確認</button><button class="btn" id="gateLogout" hidden>登出此帳號</button></div><p class="helper">家人不用 Google 帳號。首次申請後，請管理者核對裝置代碼並核准。請固定使用同一瀏覽器，避免無痕模式及清除網站資料。若暫時無法使用，請先按「重新確認」；代碼相同可重新核准，代碼改變則由管理者選「取代舊裝置」。</p></div></section>
 <main class="shell" id="ktvMain" hidden>
-  <header class="top"><div class="brand">🎤 快樂點歌<small>找歌、點歌、開唱，三步就好</small></div><button class="btn" id="accountBtn">☁ 帳號與裝置</button><div class="pill" id="queueBadge">待唱 0 首</div></header>
+  <header class="top"><div class="brand">快樂點歌<small>找歌、點歌、開唱，三步就好</small></div><button class="btn" id="accountBtn">☁ 帳號與裝置</button><div class="pill" id="queueBadge">待唱 0 首</div></header>
   <section class="panel roomPanel" aria-label="播放模式"><div class="quickActions"><button class="btn primary" id="roomLocalBtn">📱 這台點歌・這台播放</button><button class="btn" id="roomCreateBtn" disabled>📺 建立電視包廂</button><button class="btn" id="roomJoinBtn" disabled>🔗 加入包廂</button></div><p id="roomStatus" role="status">目前為單機模式：保留原本的瀏覽器點歌功能。</p><p id="roomError" role="status"></p><div id="roomShare" hidden><strong id="roomCode"></strong><p><a id="roomLink" target="_blank" rel="noopener"></a></p><div id="roomQR" aria-label="手機加入包廂 QR Code"></div><button class="btn green" id="roomArm" hidden>▶ 開始電視播放</button><button class="btn" id="roomPairingToggle" hidden>顯示配對 QR Code</button><button class="btn" id="roomFullScreen" hidden>⛶ 電視全螢幕</button><p class="helper">手機及電視都須先取得裝置授權。手機鎖屏不影響電視；電視請保持網頁開啟。若有聲播放被阻擋，請在電視按「繼續播放」。</p></div></section>
   <div class="layout">
     <section class="panel playerPanel" aria-label="播放區">
@@ -483,10 +485,19 @@
   $('deletedBtn').onclick=()=>{if(!cloudState.admin)return;renderDeletedSongs();openDialog($('deletedDialog'));};$('closeDeleted').onclick=()=>$('deletedDialog').close();
   function renderQueue(){refreshFavorites();renderCategoryAdd(); $('queueCount').textContent=queue.length;$('queueBadge').textContent='待唱 '+queue.length+' 首';$('queueList').replaceChildren();if(!queue.length){const n=document.createElement('div');n.className='notice';n.textContent='還沒有待唱歌曲。回到點歌本，按「＋ 點歌」。';$('queueList').append(n);}queue.forEach((song,i)=>$('queueList').append(row({...song,title:(i+1)+'. '+song.title},[['優先','',()=>{if(sharedMode())return roomAction(()=>roomClient.editEntry(song._roomEntry,'priority'));queue.splice(i,1);queue.unshift(song);renderQueue();toast('已排到下一首');}],['移除','red',()=>{if(sharedMode())return roomAction(()=>roomClient.editEntry(song._roomEntry,'remove'));queue.splice(i,1);renderQueue();toast('已移除歌曲');}]])));}
   function searchVideo(song){window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(song.title+' '+song.artist+' 官方 MV 歌詞'),'_blank','noopener');}
-  function showVideo(){playbackStarted=false;if(sharedMode()&&(roomState.mode!=='tv'||!roomState.host||!roomState.armed)){playback.stop();return;}const id=validId(vocal?(current?.vocalId||current?.videoId):current?.videoId);$('openYouTubeBtn').hidden=!id;$('retryVideoBtn').hidden=!id;playerNotice('');if(!current){playback.stop();return;}if(!id){playback.stop();const box=document.createElement('div');box.className='emptyVideo';box.innerHTML='<strong>這首歌還沒有設定影片</strong><span>可以搜尋 MV／歌詞，找到後貼回歌本</span><br><br>';box.append(button('🔎 搜尋 MV／歌詞','primary',()=>searchVideo(current)),' ',button('貼上影片網址','',()=>openEditor(current)));$('video').replaceChildren(box);return;}playerNotice('影片準備中，請稍候…',true);playback.play(id,current.title,KTVGetSegment(current,id));}
+  function emptyVideo(title,{before='',after='',detail=''}={}){
+    const box=document.createElement('div'),label=document.createElement('strong');
+    box.className='emptyVideo';label.textContent=title;box.append(before,label,after);
+    if(detail){
+      const caption=document.createElement('span');caption.textContent=detail;
+      box.append(caption,document.createElement('br'),document.createElement('br'));
+    }
+    return box;
+  }
+  function showVideo(){playbackStarted=false;if(sharedMode()&&(roomState.mode!=='tv'||!roomState.host||!roomState.armed)){playback.stop();return;}const id=validId(vocal?(current?.vocalId||current?.videoId):current?.videoId);$('openYouTubeBtn').hidden=!id;$('retryVideoBtn').hidden=!id;playerNotice('');if(!current){playback.stop();return;}if(!id){playback.stop();const box=emptyVideo('這首歌還沒有設定影片',{detail:'可以搜尋 MV／歌詞，找到後貼回歌本'});box.append(button('🔎 搜尋 MV／歌詞','primary',()=>searchVideo(current)),' ',button('貼上影片網址','',()=>openEditor(current)));$('video').replaceChildren(box);return;}playerNotice('影片準備中，請稍候…',true);playback.play(id,current.title,KTVGetSegment(current,id));}
   function start(song){current=song;vocal=false;$('currentTitle').textContent=song.title;$('currentArtist').textContent=song.artist;$('modeBtn').textContent='🎬 切換版本';showVideo();toast('現在播放：'+song.title);}
   async function addSong(song){if(sharedMode()){try{await roomClient.enqueue([song]);toast('已加入包廂待唱：'+song.title);}catch(error){toast(cloudError(error));}return;}if(!cloudState.access)return toast('請先取得裝置授權');if(!current)start(song);else{queue.push(song);toast('已加入待唱：'+song.title);}renderQueue();}
-  function next(){if(sharedMode()){if(roomState.mode==='tv'&&roomState.host&&roomState.armed)roomAction(()=>roomClient.advance(roomAppliedVersion));return;}if($('nextDialog').open)$('nextDialog').close();if(queue.length)start(queue.shift());else{playback.stop();current=null;$('currentTitle').textContent='尚未點歌';$('currentArtist').textContent='待唱歌曲已唱完';$('openYouTubeBtn').hidden=true;playerNotice('');$('video').innerHTML='<div class="emptyVideo"><strong>唱完囉！</strong>再點一首喜歡的歌</div>';toast('待唱歌曲已唱完');}renderQueue();scheduleHouImport();}
+  function next(){if(sharedMode()){if(roomState.mode==='tv'&&roomState.host&&roomState.armed)roomAction(()=>roomClient.advance(roomAppliedVersion));return;}if($('nextDialog').open)$('nextDialog').close();if(queue.length)start(queue.shift());else{playback.stop();current=null;$('currentTitle').textContent='尚未點歌';$('currentArtist').textContent='待唱歌曲已唱完';$('openYouTubeBtn').hidden=true;playerNotice('');$('video').replaceChildren(emptyVideo('唱完囉！',{after:'再點一首喜歡的歌'}));toast('待唱歌曲已唱完');}renderQueue();scheduleHouImport();}
   function currentVerification(){return {lyrics:$('verifyLyrics').value,content:$('verifyContent').value,embedding:$('verifyEmbed').value,referenceDuration:$('referenceDuration').value,videoDuration:$('candidateDuration').value,durationSource:$('durationSource').value,notes:$('verifyNotes').value};}
   function updateDurationWarning(){const a=$('referenceDuration').value,b=$('candidateDuration').value;$('durationWarning').textContent=a!==''&&b!==''&&Math.abs(Number(a)-Number(b))>15?'⚠️ 曲長差異超過 15 秒，請判斷是否含前奏、劇情或被剪輯。':'曲長供人工核對，不能單憑秒數認定完整歌曲。';}
   function previewVideo(fraction){const id=validId($('videoInput').value),duration=Number($('candidateDuration').value);if(!id)return toast('請先填入主要影片網址');if(!duration||duration<1)return toast('請先填入候選影片曲長（秒）');const seconds=Math.floor(duration*fraction);$('editorPreview').src='https://www.youtube-nocookie.com/embed/'+id+'?start='+seconds;$('editorPreview').hidden=false;}
@@ -519,7 +530,30 @@
   $('quickForm').addEventListener('submit',async e=>{e.preventDefault();const title=$('quickTitle').value.trim(),artist=$('quickArtist').value.trim()||'未知歌手',videoId=validId($('quickVideo').value);if(!videoId){$('quickVideo').setCustomValidity('請貼上 YouTube 影片連結');$('quickVideo').reportValidity();return;}$('quickVideo').setCustomValidity('');const existing=catalog.find(s=>s.videoId===videoId&&!KTVGetSegment(s));if(existing&&!existing._localOnly){$('quickDialog').close();addSong(existing);toast('這首歌已在歌本，已為您點歌');return;}if(isShorts($('quickVideo').value)&&!confirm('這是 Shorts 網址，可能不是完整歌曲。請確認內容後再加入。'))return;if(!confirmNewVersion(title,artist,videoId))return;const item={title,artist,lang:$('quickLang').value,videoId,vocalId:''};try{await saveCloud(item);$('quickDialog').close();$('search').value='';category='全部';renderFilters();renderCatalog();addSong(catalog.find(s=>s.videoId===videoId)||item);toast('已加入雲端歌本並點歌：'+title);}catch(error){toast(cloudError(error));}});
   $('quickVideo').addEventListener('input',()=>{$('quickVideo').setCustomValidity('');updateShortsWarning();});
   $('openSearchBtn').onclick=openYouTubeSearch;$('pasteVideoBtn').onclick=async()=>{try{const link=await navigator.clipboard.readText();if(!validId(link))return toast('複製的不是 YouTube 影片連結，請重新複製或直接貼上');$('quickVideo').value=link;$('quickVideo').setCustomValidity('');updateShortsWarning();toast('影片連結已貼上');}catch{$('quickVideo').focus();toast('請長按連結欄位，選擇「貼上」');}};$('cancelQuick').onclick=()=>$('quickDialog').close();
-  $('saveBatch').addEventListener('click',async()=>{const items=[];let invalid=0;$('batchText').value.split(/\r?\n/).forEach(line=>{if(!line.trim())return;const [title,artist,lang,video,vocal]=line.split('\t').map(v=>v?.trim()||'');if(!title||!artist||(video&&!validId(video))||(vocal&&!validId(vocal))){invalid++;return;}items.push({title,artist,lang:lang||'國語',videoId:validId(video),vocalId:validId(vocal)});});if(invalid)return toast(invalid+' 行格式有誤，請修正後再加入');if(!items.length)return toast('請先貼上歌曲資料');if($('batchText').value.split(/\r?\n/).some(line=>isShorts((line.split('\t')[3]||'').trim()))&&!confirm('批次資料含 Shorts 網址，請確認皆是完整歌曲後繼續。'))return;try{const count=await requireCloud().saveBatch(items);$('batchDialog').close();$('batchText').value='';toast('已儲存 '+count+' 首到雲端歌本');}catch(error){toast(cloudError(error));}});
+  $('saveBatch').addEventListener('click',async()=>{
+    const items=[];
+    let invalid=0, hasShorts=false;
+    for(const line of $('batchText').value.split(/\r?\n/)){
+      if(!line.trim())continue;
+      const [title,artist,lang,video,vocal]=line.split('\t').map(value=>value.trim());
+      const videoId=validId(video), vocalId=validId(vocal);
+      if(!title||!artist||(video&&!videoId)||(vocal&&!vocalId)){
+        invalid++;
+        continue;
+      }
+      hasShorts ||= isShorts(video)||isShorts(vocal);
+      items.push({title,artist,lang:lang||'國語',videoId,vocalId});
+    }
+    if(invalid)return toast(invalid+' 行格式有誤，請修正後再加入');
+    if(!items.length)return toast('請先貼上歌曲資料');
+    if(hasShorts&&!confirm('批次資料含 Shorts 網址，請確認皆是完整歌曲後繼續。'))return;
+    try{
+      const count=await requireCloud().saveBatch(items);
+      $('batchDialog').close();
+      $('batchText').value='';
+      toast('已儲存 '+count+' 首到雲端歌本');
+    }catch(error){toast(cloudError(error));}
+  });
   $('catalogTab').onclick=()=>switchTab('catalog');$('queueTab').onclick=()=>switchTab('queue');$('search').oninput=renderCatalog;$('clearBtn').onclick=()=>{$('search').value='';renderCatalog();$('search').focus();};$('manageBtn').onclick=()=>{const open=document.body.classList.toggle('manageOpen');$('manageBtn').setAttribute('aria-expanded',open);};$('addBtn').onclick=()=>openEditor();$('batchBtn').onclick=()=>openDialog($('batchDialog'));$('cancelSong').onclick=()=>$('songDialog').close();$('cancelBatch').onclick=()=>$('batchDialog').close();$('openYouTubeBtn').onclick=()=>{const id=validId(vocal?(current?.vocalId||current?.videoId):current?.videoId);if(id){const range=KTVGetSegment(current,id);window.open('https://www.youtube.com/watch?v='+id+(range?'&t='+range.startSeconds+'s':''),'_blank','noopener');}};
   $('playBtn').onclick=()=>{if(sharedMode()){const resume=roomState.room?.paused||(roomState.mode==='tv'&&!playbackStarted);if(roomState.mode==='tv'&&roomState.host&&roomState.armed&&current){if(resume)playback.resume();else playback.setPaused(true);}return roomAction(()=>roomClient.command(resume?'resume':'pause'));}if(!current){toast('請先點歌');return;}if(!playback.toggle())showVideo();};$('replayBtn').onclick=()=>{if(sharedMode())return roomAction(()=>roomClient.command('replay'));if(!current)return toast('請先點歌');showVideo();toast('重新播放 '+current.title);};$('modeBtn').onclick=()=>{if(!current)return toast('請先點歌');if(!current.vocalId)return toast('這首歌尚未設定其他版本');if(sharedMode())return roomAction(()=>roomClient.command('vocal'));vocal=!vocal;$('modeBtn').textContent=vocal?'🎵 切回主要版本':'🎬 切換版本';showVideo();};$('nextBtn').onclick=()=>{if(!current&&!queue.length)return toast('請先點歌');$('nextMessage').textContent=queue.length?'下一首：'+queue[0].title:'目前沒有下一首，切歌後會停止播放。';openDialog($('nextDialog'));$('confirmNext').focus();};$('cancelNext').onclick=()=>$('nextDialog').close();$('confirmNext').onclick=()=>{$('nextDialog').close();if(sharedMode())return roomAction(()=>roomClient.command('next'));next();};
   $('accountBtn').onclick=()=>openDialog($('cloudDialog'));$('cloudBtn').onclick=()=>openDialog($('cloudDialog'));$('closeCloudBtn').onclick=()=>$('cloudDialog').close();
@@ -543,6 +577,20 @@
   };
   $('requestDeviceBtn').onclick=async()=>{const b=$('requestDeviceBtn');b.disabled=true;try{if(!window.KTV_CLOUD)throw new Error('雲端功能尚未載入。');await window.KTV_CLOUD.requestDevice($('deviceLabel').value);$('accessError').textContent='申請已送出，請管理者核准。';}catch(error){$('accessError').textContent=cloudError(error);}finally{b.disabled=false;}};
 
+  function roomQr(link){
+    if(typeof window.qrcode!=='function')return null;
+    const qr=window.qrcode(0,'M');qr.addData(link);qr.make();
+    const count=qr.getModuleCount(),margin=4,size=count+2*margin;
+    const el=name=>document.createElementNS('http://www.w3.org/2000/svg',name);
+    const svg=el('svg'),background=el('rect'),modules=el('path'),segments=[];
+    svg.setAttribute('viewBox','0 0 '+size+' '+size);
+    svg.setAttribute('role','img');svg.setAttribute('aria-label','手機加入包廂 QR code');
+    svg.setAttribute('shape-rendering','crispEdges');
+    background.setAttribute('width',String(size));background.setAttribute('height',String(size));background.setAttribute('fill','white');
+    for(let y=0;y<count;y++)for(let x=0;x<count;x++)if(qr.isDark(y,x))segments.push('M'+(x+margin)+','+(y+margin)+'h1v1h-1z');
+    modules.setAttribute('d',segments.join(' '));modules.setAttribute('fill','black');
+    svg.append(background,modules);return svg;
+  }
   function updateRoomUI(){
     const r=roomState,active=sharedMode(),ready=!!roomClient&&cloudState.access&&cloudState.readReady;
     $('roomCreateBtn').disabled=!ready;$('roomJoinBtn').disabled=!ready;
@@ -552,9 +600,10 @@
     $('roomFullScreen').hidden=r.mode!=='tv';document.body.classList.toggle('roomRunning',r.mode==='tv'&&r.armed);$('roomPairingToggle').hidden=r.mode!=='tv'||!r.armed;
     $('retryVideoBtn').hidden=!current||(active&&(r.mode!=='tv'||!r.host||!r.armed));
     $('roomStatus').textContent=!active?'目前為單機模式：這台裝置點歌、這台播放。':r.mode==='tv'?(r.armed?'電視播放端：等待或播放共用待唱歌曲。':'電視包廂已建立，請按「開始電視播放」。'):'手機點歌端：歌曲及控制指令會送到電視，手機不播放。';
-    if(r.id){$('roomCode').textContent='包廂代碼：'+r.id;const url=new URL(location.pathname,location.origin);url.searchParams.set('room',r.id);url.searchParams.set('mode','remote');const link=url.href;if($('roomLink').href!==link){$('roomLink').href=link;$('roomLink').textContent=link;if(window.qrcode){const qr=qrcode(0,'M');qr.addData(link);qr.make();$('roomQR').innerHTML=qr.createSvgTag({cellSize:4,margin:4,scalable:true});}}if(r.room&&r.room.leaseUntil.toMillis()<=Date.now())$('roomStatus').textContent+=' 電視已離線或播放權到期，請在電視重新接手。';}
+    if(r.id){$('roomCode').textContent='包廂代碼：'+r.id;const url=new URL(location.pathname,location.origin);url.searchParams.set('room',r.id);url.searchParams.set('mode','remote');const link=url.href;if($('roomLink').href!==link){$('roomLink').href=link;$('roomLink').textContent=link;const qr=roomQr(link);$('roomQR').replaceChildren(...(qr?[qr]:[]));}if(r.room&&r.room.leaseUntil.toMillis()<=Date.now())$('roomStatus').textContent+=' 電視已離線或播放權到期，請在電視重新接手。';}
+    else if($('roomLink').hasAttribute('href')){$('roomLink').removeAttribute('href');$('roomLink').textContent='';$('roomCode').textContent='';$('roomQR').replaceChildren();}
   }
-  function resetLocalPlayer(){playback.stop();queue=[];current=null;vocal=false;roomApplied='';roomAppliedVersion=-1;roomPaused=null;playerNotice('');$('currentTitle').textContent='尚未點歌';$('currentArtist').textContent='按「點歌本」選一首喜歡的歌';$('modeBtn').textContent='🎬 切換版本';$('playBtn').textContent='▶ 播放／暫停';$('openYouTubeBtn').hidden=true;$('video').innerHTML='<div class="emptyVideo">🎵<strong>準備開唱</strong>點選歌本中的「點歌」</div>';renderQueue();}
+  function resetLocalPlayer(){playback.stop();queue=[];current=null;vocal=false;roomApplied='';roomAppliedVersion=-1;roomPaused=null;playerNotice('');$('currentTitle').textContent='尚未點歌';$('currentArtist').textContent='按「點歌本」選一首喜歡的歌';$('modeBtn').textContent='🎬 切換版本';$('playBtn').textContent='▶ 播放／暫停';$('openYouTubeBtn').hidden=true;$('video').replaceChildren(emptyVideo('準備開唱',{before:'🎵',after:'點選歌本中的「點歌」'}));renderQueue();}
   function roomSong(entry){if(!entry)return null;const song=catalog.find(s=>s._cloudId===entry.songId);return {...(song||{title:'歌曲已不在歌本',artist:'請選擇下一首',videoId:'',vocalId:''}),_roomEntry:entry.id};}
   function applyRoomState(){
     if(!sharedMode())return;const r=roomState,root=r.room;updateRoomUI();if(!root)return;
@@ -565,7 +614,7 @@
     $('modeBtn').textContent=vocal?'🎵 切回主要版本':'🎬 切換版本';$('playBtn').textContent=root.paused?'▶ 播放':'⏸ 暫停';
     if(key!==roomApplied){roomApplied=key;roomAppliedVersion=root.version;roomPaused=null;playerNotice('');
       if(r.mode==='tv'&&r.host&&r.armed&&song){if(validId(song.videoId))showVideo();else{playback.stop();playerNotice('這首歌已無可播放的影片，請按下一首。');}}
-      else{playback.stop();$('openYouTubeBtn').hidden=true;$('retryVideoBtn').hidden=true;$('video').innerHTML='<div class="emptyVideo"><strong>'+(r.mode==='remote'?'由電視播放':r.armed?'等待點歌':'請按開始電視播放')+'</strong></div>';}
+      else{playback.stop();$('openYouTubeBtn').hidden=true;$('retryVideoBtn').hidden=true;$('video').replaceChildren(emptyVideo(r.mode==='remote'?'由電視播放':r.armed?'等待點歌':'請按開始電視播放'));}
     }
     if(r.mode==='tv'&&r.host&&r.armed&&song&&roomPaused!==root.paused){roomPaused=root.paused;playback.setPaused(root.paused);}
     renderQueue();
@@ -630,7 +679,7 @@
   renderFilters();renderCatalog();renderQueue();updateCloudUI();
   if(new URLSearchParams(location.search).get('setup')==='1')openDialog($('cloudDialog'));
 </script>
-<script type="module">import('./cloud.js?v=20261127-audit-restore').then(()=>import('./room-sync.js?v=1')).then(()=>{window.KTV_ROOM_READY();import('./favorites-cloud.js?v=1').catch(error=>{console.error('Favorites module failed',error);$('favoriteCloudStatus').textContent='雲端最愛程式未能載入，請重新整理。';});}).catch(error=>{console.error('Cloud/room module failed',error);if(window.KTV_CLOUD)window.KTV_ROOM_FAILED();else window.KTV_APP.failed();});</script>
+<script type="module">import('./cloud.js?v=runtime-config2-audit-restore').then(module=>module.cloudReady).then(()=>import('./room-sync.js?v=1')).then(()=>{window.KTV_ROOM_READY();import('./favorites-cloud.js?v=1').catch(error=>{console.error('Favorites module failed',error);$('favoriteCloudStatus').textContent='雲端最愛程式未能載入，請重新整理。';});}).catch(error=>{console.error('Cloud/room module failed',error);if(window.KTV_CLOUD)window.KTV_ROOM_FAILED();else window.KTV_APP.failed();});</script>
 </body>
 </html>
 

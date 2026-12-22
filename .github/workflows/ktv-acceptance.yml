@@ -1,25 +1,20 @@
 name: KTV PR automatic acceptance
 on:
   pull_request:
-    paths:
-      - 'index.html'
-      - 'cloud.js'
-      - 'firestore.rules'
-      - 'tests/**'
-      - '.github/workflows/ktv-acceptance.yml'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   application:
-    name: JS syntax and eight-feature contract checks
+    name: JavaScript and application regression tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --test tests/feature-contract.test.mjs
+      - run: npm install --ignore-scripts --no-save --package-lock=false jsdom@26
+      - run: node --test tests/*.test.cjs tests/feature-contract.test.mjs tests/room-ui.integration.cjs tests/favorites-ui.integration.cjs
   firestore:
     name: Firestore emulator authorization checks
     runs-on: ubuntu-latest
@@ -35,3 +30,14 @@ jobs:
       - run: npm install --no-save --package-lock=false firebase-tools@14 @firebase/rules-unit-testing@4 firebase@11
       - name: Test local rules only, never deploy
         run: npx firebase emulators:exec --project demo-ktv-ci --only firestore "node --test tests/firestore.rules.test.mjs"
+  acceptance:
+    name: Weekly improvements user flow acceptance
+    needs: [application, firestore]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --ignore-scripts --no-save --package-lock=false jsdom@26
+      - run: node --test tests/weekly-improvements.acceptance.cjs

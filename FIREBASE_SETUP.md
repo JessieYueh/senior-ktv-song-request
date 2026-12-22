@@ -2,7 +2,7 @@
 
 網站：https://jessieyueh.github.io/senior-ktv-song-request/?setup=1
 
-Firebase 專案：`firebase-project-id`。網站使用 Firebase Web SDK 13.1.0；不需服務帳戶私鑰，也不載入 Analytics。
+Firebase 專案：`現有 Firebase 專案`。網站使用 Firebase Web SDK 13.1.0；不需服務帳戶私鑰，也不載入 Analytics。
 
 ## 首次設定
 

@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const path = require('node:path');
 const root = path.resolve(__dirname, '..');
-const source = fs.readFileSync(path.join(root, 'cloud.js'), 'utf8').replace(/^import .*;\r?\n/gm, '').replace('export function explain', 'function explain');
+const source = fs.readFileSync(path.join(root, 'cloud.js'), 'utf8').replace(/^import .*;\r?\n/gm, '').replace('export function explain', 'function explain').replace(/^export const cloudReady=.*$/m,"startCloud({projectId:'demo-ktv-test'});");
 function fixture({signedIn=true, admin=true, failCommit=false, initialSongs=[], lookup, beforeTransaction, pack, replacement}={}) {
   const data = new Map(initialSongs.map(s=>[s._cloudId,{...s}])), states = [], auth = {currentUser: signedIn ? {uid:'manager',email:'manager@example.test'} : null};
   const snapshot = (id, value) => ({id, exists:()=>!!value, data:()=>value});
@@ -92,7 +92,7 @@ test('signed-out viewers cannot migrate legacy compilation records',async()=>{
   const old={...sourcePack[0],videoId:'21f7PU0eQgk'};const f=fixture({signedIn:false,pack:sourcePack,replacement:sourceReplacement,initialSongs:[old]});await new Promise(setImmediate);assert.equal(f.data.size,1);assert.equal(f.data.get(old._cloudId).videoId,old.videoId);await assert.rejects(f.api.importSourcePack(),/管理帳號/);
 });
 
-test('removing one YouTube version preserves the other and prevents automatic reimport', async () => {
+test('removing one YouTube version preserves the other and requires explicit restore', async () => {
   const [first] = songs();
   const kept = {...first, videoId:'keep0000001', _cloudId:'yt_keep0000001'};
   const removed = {...first, _cloudId:'yt_'+first.videoId};
@@ -102,8 +102,12 @@ test('removing one YouTube version preserves the other and prevents automatic re
   assert.equal(f.data.get(kept._cloudId).removed,undefined);
   assert.equal(await f.api.importSongs([first]),0);
   await assert.rejects(f.api.upsert(removed),/已刪除/);
-  await f.api.upsert(first);
-  assert.equal(f.data.get(removed._cloudId).removed,undefined);
+  await assert.rejects(f.api.upsert(first), /還原/);
+  await assert.rejects(f.api.saveBatch([first]), /還原/);
+  assert.equal(f.data.get(removed._cloudId).removed,true);
+  await f.api.restoreSong(removed);
+  assert.equal(f.data.get(removed._cloudId).removed,false);
+  assert.equal(f.data.get(kept._cloudId).removed,undefined);
 });
 test('removal rejects a changed version and leaves it intact', async () => {
   const [first]=songs();
@@ -111,4 +115,26 @@ test('removal rejects a changed version and leaves it intact', async () => {
   const f=fixture({initialSongs:[selected],beforeTransaction:data=>{data.get(selected._cloudId).videoId='keep0000001';}});
   await assert.rejects(f.api.removeSong(selected),/已變更/);
   assert.equal(f.data.get(selected._cloudId).removed,undefined);
+});
+
+test('batch edits preserve review metadata and changing the main video resets manual decisions', async () => {
+  const [first] = songs();
+  const id = 'yt_' + first.videoId;
+  const f = fixture({ initialSongs:[{ ...first, _cloudId:id }] });
+  await f.api.upsert({
+    ...first, _cloudId:id,
+    verification:{ lyrics:'已核對', content:'已核對', embedding:'已通過', referenceDuration:240, videoDuration:241, notes:'驗收備註' }
+  });
+  const review = f.data.get(id).verification;
+  assert.equal(review.lyrics, '已核對');
+  await f.api.saveBatch([{ ...first, lang:'其他' }]);
+  assert.deepEqual(f.data.get(id).verification, review);
+  assert.equal(f.data.get(id).lang, '其他');
+  await f.api.upsert({ ...first, _cloudId:id, videoId:'other000001', verification:review });
+  const reset = f.data.get(id).verification;
+  assert.equal(reset.lyrics, '待驗證');
+  assert.equal(reset.content, '待驗證');
+  assert.equal(reset.embedding, '待驗證');
+  assert.equal(reset.referenceDuration, 240);
+  assert.equal(reset.videoDuration, null);
 });
