@@ -1,0 +1,7 @@
+{
+  "name": "ktv-application-tests",
+  "private": true,
+  "dependencies": {
+    "jsdom": "31.3.0"
+  }
+}
