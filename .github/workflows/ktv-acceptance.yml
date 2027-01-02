@@ -31,7 +31,7 @@ jobs:
       - run: npm ci --prefix .github/firestore --ignore-scripts
       - run: ln -s .github/firestore/node_modules node_modules
       - name: Test local rules only, never deploy
-        run: npx firebase emulators:exec --project demo-ktv-ci --only firestore "node --test --test-concurrency=1 tests/firestore.rules.test.mjs tests/device-rules.emulator.cjs tests/favorites-rules.emulator.cjs tests/room-integration.emulator.cjs"
+        run: npx firebase emulators:exec --project demo-ktv-ci --only firestore "node --test --test-concurrency=1 tests/firestore.rules.test.mjs tests/device-rules.emulator.cjs tests/favorites-rules.emulator.cjs tests/room-integration.emulator.cjs tests/automation-identity.preview.test.mjs"
   acceptance:
     name: Weekly improvements user flow acceptance
     needs: [application, firestore]
