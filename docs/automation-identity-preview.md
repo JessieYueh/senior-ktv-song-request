@@ -19,3 +19,13 @@ This is an emulator-only proof of least privilege. **Nothing here enables real a
 5. Do not change the existing weekly task to use the identity until formal activation and acceptance complete.
 
 Run the preview with the existing test dependencies and Firestore emulator. The candidate rule additions exist only in test code. The test uses synthetic records/claims and demo projects; it must not contact a production database.
+
+## Actual sandbox identity probe (prepared, not executed against the cloud)
+
+`tests/automation-oidc-lab-probe.mjs` is a standalone manual-run-only probe for a newly created, isolated and verified Spark project. The `ktv-oidc-lab-` name guard is an additional safety check, not proof of project ownership. Before any run, confirm the project is new, unbilled, contains no family data, and has Firestore deny-all rules. No live credentials or identifiers are committed or stored in Actions secrets, variables, artifacts, or logs.
+
+The probe checks the isolated web configuration and GitHub short-lived OIDC claims, attempts the documented Identity Platform manual token exchange, validates the resulting claims, and requires a Firestore permission-denied response before any ACL is enabled. It performs no Firestore write. It never emits tokens, keys, user IDs, provider error bodies, or personal account data. It discards refresh credentials and never renews them. Only the explicitly authorized sandbox may be used; the actual provider compatibility is unproven. GitHub's OIDC discovery document does not supply a conventional browser authorization endpoint, so this manual exchange may fail; failure is a stop, not a reason to relax authentication.
+
+The sandbox must be provisioned independently first. The real probe must be run in an explicitly reviewed manual workflow with job-scoped `id-token: write` (no other cloud permissions), on the preview branch, using runtime project confirmation and the sandbox's public Hosting web configuration. No live workflow is enabled or merged by this change. OIDC exchange with an untrusted repository is not production-grade trust; the future production upstream trust condition and denial tests must be designed and separately verified.
+
+The separate `automation-oidc-lab-probe.test.mjs` suite uses only synthetic in-memory tokens and mocked HTTP, with no network requests. CI runs that suite only. This proves guard behavior, not real identity exchange.

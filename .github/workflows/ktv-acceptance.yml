@@ -15,7 +15,7 @@ jobs:
           node-version: '24'
       - run: npm ci --prefix .github/application --ignore-scripts
       - run: ln -s .github/application/node_modules node_modules
-      - run: node --test tests/*.test.cjs tests/feature-contract.test.mjs tests/room-ui.integration.cjs tests/favorites-ui.integration.cjs
+      - run: node --test tests/*.test.cjs tests/feature-contract.test.mjs tests/room-ui.integration.cjs tests/favorites-ui.integration.cjs tests/automation-oidc-lab-probe.test.mjs
   firestore:
     name: Firestore emulator authorization checks
     runs-on: ubuntu-latest
