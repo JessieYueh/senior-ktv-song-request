@@ -39,7 +39,7 @@ export function previewRules(base = readFileSync('firestore.rules', 'utf8')) {
   if (base.split(anchor).length !== 2) throw Error('Song rules anchor changed; review preview before running.');
   // Intentionally do not extend canReadSongs(): rooms and favorites use it.
   // Do not modify any existing allow clauses or ship the preview to Firebase.
-  return base.replace(anchor, helper + anchor + `
+  return base.replace(anchor, () => helper + anchor + `
       allow get, list: if isSongImporter();
       allow create: if isSongImporter() && validImportedSong(songId);
 `);
